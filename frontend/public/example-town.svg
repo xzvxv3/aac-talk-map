@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 480" preserveAspectRatio="none">
+<defs>
+ <pattern id="blocks" width="126" height="104" patternUnits="userSpaceOnUse" patternTransform="rotate(-11)">
+  <rect width="126" height="104" fill="#fff"/>
+  <rect x="4" y="4" width="118" height="96" rx="7" fill="#edf0ef"/>
+  <g fill="#dfe5e6">
+   <rect x="10" y="11" width="36" height="24" rx="3"/>
+   <rect x="50" y="11" width="29" height="24" rx="3"/>
+   <rect x="87" y="11" width="27" height="47" rx="3"/>
+   <rect x="10" y="43" width="19" height="48" rx="3"/>
+   <rect x="36" y="43" width="42" height="48" rx="3"/>
+   <rect x="86" y="64" width="28" height="27" rx="3"/>
+  </g>
+ </pattern>
+ <pattern id="trees" width="54" height="48" patternUnits="userSpaceOnUse">
+  <circle cx="10" cy="10" r="6" fill="#96d4aa"/><circle cx="38" cy="30" r="8" fill="#a7dbb5"/>
+ </pattern>
+ <path id="parks" d="M0 340L151 310Q176 308 184 340L215 480H0ZM275 0H462L453 69L318 95Z M642 170H680V267L612 255Z"/>
+ <path id="river" d="M-20 28C128 21 206 109 250 231S422 453 714 383"/>
+ <path id="roads" d="M-20 240L410 157Q438 151 477 168L710 242M145 -20L255 520M499 -10L433 490"/>
+</defs>
+<rect width="680" height="480" fill="url(#blocks)"/>
+<use href="#parks" fill="#c1e9c9"/><use href="#parks" fill="url(#trees)"/>
+<g fill="none">
+ <use href="#river" stroke="#bbdfcf" stroke-width="74"/><use href="#river" stroke="#f9ffff" stroke-width="57"/><use href="#river" stroke="#a2dafa" stroke-width="49"/>
+ <path d="M-30 337L420 250Q470 238 510 244L710 291M-10 413L372 331L677 345" stroke="#fff" stroke-width="11"/>
+ <use href="#roads" stroke="#fff" stroke-width="24"/><use href="#roads" stroke="#ffdc8c" stroke-width="15"/>
+ <path d="M320 -10L348 95L692 24" stroke="#abbac8" stroke-width="7"/>
+ <path d="M320 -10L348 95L692 24" stroke="white" stroke-width="3" stroke-dasharray="7 6"/>
+</g>
+</svg>

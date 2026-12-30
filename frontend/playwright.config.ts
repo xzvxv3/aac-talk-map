@@ -7,6 +7,7 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
+    env: { VITE_KAKAO_MAP_KEY: "" },
     command: "npm run dev -- --host 127.0.0.1 --port 5183 --strictPort",
     url: "http://127.0.0.1:5183",
   },

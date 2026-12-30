@@ -2,6 +2,8 @@ import { useRef, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   CircleHelp,
+  MapPinned,
+  MapPin,
   Settings,
   Hand,
   Undo2,
@@ -37,6 +39,7 @@ import {
   toggleFavorite,
   type Preferences,
 } from "./preferences";
+import { PlaceFinder, demoMode } from "./places/PlaceFinder";
 import { Picture, Tile, Editor, Presentation } from "./Pictures";
 
 const icons = {
@@ -48,7 +51,8 @@ const icons = {
   favorites: Star,
 };
 
-type Panel = "사용 방법" | "화면 설정" | "그림 편집" | "크게 보여주기";
+type Panel =
+  "지도에서 찾기" | "사용 방법" | "화면 설정" | "그림 편집" | "크게 보여주기";
 function loadPreferences(data: BoardData) {
   try {
     return parsePreferences(localStorage.getItem(storageKey), data);
@@ -67,6 +71,7 @@ function App({
   const { common, categories } = data;
   const menu = [...categories, { id: "favorites", name: "즐겨찾기" }] as const;
   const [category, setCategory] = useState<Category>("basic");
+  const [placeName, setPlaceName] = useState("");
   const [history, setHistory] = useState<Card[][]>([[]]);
   const cards = history.at(-1)!;
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -152,6 +157,13 @@ function App({
             Talk Map
           </div>
           <h1>바로 표현하기</h1>
+          <button
+            className="find-place"
+            onClick={() => setPanel("지도에서 찾기")}
+          >
+            <MapPinned />
+            지도에서 찾기
+          </button>
           <button onClick={() => setPanel("사용 방법")}>
             <CircleHelp /> <span>사용 방법</span>
           </button>
@@ -239,6 +251,25 @@ function App({
             기기 저장을 사용할 수 없어 설정과 즐겨찾기는 이 화면에서만 유지돼요.
           </p>
         )}
+        {placeName && (
+          <div className="place-context">
+            <MapPin size={21} />
+            <strong>
+              {demoMode ? "예시 · " : ""}
+              {placeName}
+            </strong>
+            <span>{menu.find((m) => m.id === category)?.name}</span>
+            <button
+              aria-label="장소 선택 해제"
+              onClick={() => {
+                setPlaceName("");
+                setCategory("basic");
+              }}
+            >
+              <X size={20} />
+            </button>
+          </div>
+        )}
         <div className="board">
           <nav aria-label="장소별 표현">
             {menu.map(({ id, name }) => {
@@ -250,6 +281,7 @@ function App({
                   aria-pressed={category === id}
                   onClick={() => {
                     setCategory(id);
+                    if (id === "favorites" || id === "basic") setPlaceName("");
                     window.scrollTo(0, 0);
                   }}
                 >
@@ -291,7 +323,9 @@ function App({
       <dialog
         ref={dialog}
         aria-label={panel ?? undefined}
-        className={presenting ? "show" : ""}
+        className={
+          presenting ? "show" : panel === "지도에서 찾기" ? "map-dialog" : ""
+        }
         onClose={() => {
           if (panel === "그림 편집") {
             // Restore keyboard focus to the moved card, or a nearby action after deletion.
@@ -318,9 +352,30 @@ function App({
             </>
           )}
         </div>
+        {panel === "지도에서 찾기" && (
+          <PlaceFinder
+            labels={
+              Object.fromEntries(
+                categories.map((c) => [c.id, c.name]),
+              ) as Record<Exclude<Category, "basic" | "favorites">, string>
+            }
+            select={(p, type) => {
+              setPlaceName(p.name);
+              setCategory(type);
+              setNotice(
+                p.name + " 그림판을 열었어요. 유형은 메뉴에서 바꿀 수 있어요.",
+              );
+              dialog.current?.close();
+              window.scrollTo(0, 0);
+            }}
+          />
+        )}
         {panel === "사용 방법" && (
           <ol>
-            <li>장소를 고르거나 기본 표현을 사용하세요.</li>
+            <li>
+              바로 그림을 고르거나 ‘지도에서 찾기’로 장소를 선택하세요. 분류가
+              다르면 그림판의 장소 메뉴에서 바꿀 수 있어요.
+            </li>
             <li>
               그림을 누르면 위에 차례로 담겨요. 담은 그림이 많으면 옆으로 밀어
               보세요.

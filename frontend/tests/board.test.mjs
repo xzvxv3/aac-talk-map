@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { groups } from "../src/cards.ts";
+import { categories } from "../src/cards.ts";
 import { move } from "../src/board.ts";
-const [a, b] = groups[2];
+const [a, b] = categories[2].cards;
 test("그림을 옮겨도 원본과 중복 선택 유지", () => {
   const input = [a, b, a];
   assert.deepEqual(move(input, 1, -1), [b, a, a]);

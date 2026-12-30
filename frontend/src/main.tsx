@@ -13,46 +13,114 @@ import {
   BusFront,
   Landmark,
   X,
+  ChevronRight,
+  Star,
   ArrowLeft,
-  ArrowRight,
+  Image,
+  Type,
   Check,
-  MessageSquareText,
 } from "lucide-react";
 import "@fontsource-variable/noto-sans-kr";
 import "./style.css";
-import { groups, type Card } from "./cards";
+import {
+  categories,
+  common,
+  expressions,
+  type Category,
+  type Card,
+} from "./cards";
 import { move } from "./board";
+import {
+  parsePreferences,
+  storageKey,
+  toggleFavorite,
+  type Preferences,
+} from "./preferences";
+import { Picture, Tile, Editor, Presentation } from "./Pictures";
 
-const places = ["기본 표현", "병원·약국", "식당·카페", "대중교통", "공공기관"];
-const icons = [LayoutGrid, Hospital, Utensils, BusFront, Landmark];
-function Picture({ card }: { card: Card }) {
-  return (
-    <>
-      <img
-        src={"/cards/" + card.id + (card.id === "water" ? ".svg" : ".webp")}
-        alt=""
-      />
-      <span>{card.label}</span>
-    </>
-  );
+const icons = {
+  basic: LayoutGrid,
+  health: Hospital,
+  food: Utensils,
+  travel: BusFront,
+  office: Landmark,
+  favorites: Star,
+};
+const menu = [...categories, { id: "favorites", name: "즐겨찾기" }] as const;
+type Panel = "사용 방법" | "화면 설정" | "그림 편집" | "크게 보여주기";
+function loadPreferences() {
+  try {
+    return parsePreferences(localStorage.getItem(storageKey));
+  } catch {
+    return parsePreferences(null);
+  }
 }
+
 function App() {
-  const [group, setGroup] = useState(0);
+  const [category, setCategory] = useState<Category>("basic");
   const [history, setHistory] = useState<Card[][]>([[]]);
   const cards = history.at(-1)!;
-  const [panel, setPanel] = useState("");
-  const [large, setLarge] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [prefs, setPrefs] = useState(loadPreferences);
+  const [temporary, setTemporary] = useState(false);
+  const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const tray = useRef<HTMLDivElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(0);
   const change = (next: Card[]) => setHistory([...history.slice(-40), next]);
-  const list = group ? [...groups[0].slice(0, 4), ...groups[group]] : groups[0];
+  const list = expressions(category, prefs.favorites);
+  const presenting = panel === "크게 보여주기";
+  const save = (next: Preferences) => {
+    setPrefs(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setTemporary(false);
+    } catch {
+      setTemporary(true);
+    }
+  };
   useEffect(() => {
     if (panel) dialog.current?.showModal();
   }, [panel]);
   useEffect(() => {
-    if (tray.current) tray.current.scrollLeft = tray.current.scrollWidth;
-  }, [cards]);
+    const area = tray.current;
+    if (!area) return;
+    if (panel === "그림 편집") {
+      const item = area.children[index] as HTMLElement;
+      if (item)
+        area.scrollLeft =
+          item.offsetLeft - (area.clientWidth - item.offsetWidth) / 2;
+    } else if (!panel) area.scrollLeft = area.scrollWidth;
+  }, [cards, index]);
+  const tile = (card: Card, fixed = false) => {
+    const favorite = prefs.favorites.includes(card.id);
+    return (
+      <Tile
+        key={card.id}
+        card={card}
+        count={cards.filter((c) => c.id === card.id).length}
+        add={() => {
+          change([...cards, card]);
+          setNotice(card.label + " 추가, 총 " + (cards.length + 1) + "장");
+        }}
+        favorite={favorite}
+        toggle={
+          fixed
+            ? undefined
+            : () => {
+                save({
+                  ...prefs,
+                  favorites: toggleFavorite(prefs.favorites, card.id),
+                });
+                setNotice(
+                  card.label + (favorite ? " 즐겨찾기 해제" : " 즐겨찾기 추가"),
+                );
+              }
+        }
+      />
+    );
+  };
   return (
     <>
       <header>
@@ -74,175 +142,236 @@ function App() {
             </svg>
             Talk Map
           </div>
+          <h1>바로 표현하기</h1>
           <button onClick={() => setPanel("사용 방법")}>
             <CircleHelp /> <span>사용 방법</span>
           </button>
           <button onClick={() => setPanel("화면 설정")}>
-            <Settings /> <span>설정</span>
+            <Settings /> <span>화면 설정</span>
           </button>
         </div>
       </header>
-      <main className={large ? "large" : ""}>
-        <h1>바로 표현하기</h1>
-        <section aria-label="선택한 그림">
-          <div className="tray" ref={tray} aria-live="polite">
-            {!cards.length ? (
-              <div className="empty">
-                <Hand />
-                아래에서 그림을 선택해 주세요
-              </div>
-            ) : (
-              cards.map((card, i) => (
+      <main
+        className={[
+          prefs.largeCards ? "large" : "",
+          prefs.largeText ? "big" : "",
+        ].join(" ")}
+      >
+        <div className="sticky">
+          <section className="composer" aria-label="선택한 그림">
+            <div className="tray" ref={tray}>
+              {!cards.length ? (
+                <div className="empty">
+                  <Hand />
+                  아래에서 그림을 골라 주세요
+                </div>
+              ) : (
+                cards.map((card, i) => (
+                  <button
+                    key={i}
+                    aria-label={card.label + " 편집, " + (i + 1) + "번째"}
+                    onClick={() => {
+                      setIndex(i);
+                      setPanel("그림 편집");
+                    }}
+                  >
+                    <small>{i + 1}</small>
+                    <Picture card={card} />
+                  </button>
+                ))
+              )}
+            </div>
+            <div className="actions">
+              <div>
                 <button
-                  key={i}
-                  aria-label={card.label + " 편집"}
+                  ref={undo}
+                  disabled={history.length === 1}
                   onClick={() => {
-                    setIndex(i);
-                    setPanel("그림 편집");
+                    setHistory(history.slice(0, -1));
+                    setNotice("되돌리기, 총 " + history.at(-2)!.length + "장");
                   }}
                 >
-                  <Picture card={card} />
+                  <Undo2 />
+                  되돌리기
                 </button>
-              ))
-            )}
-          </div>
-          <div className="actions">
-            <div>
+                <button
+                  disabled={!cards.length}
+                  onClick={() => {
+                    change([]);
+                    setNotice("전체 삭제됨. 되돌리기로 복구할 수 있어요.");
+                  }}
+                >
+                  <Trash2 />
+                  전체 지우기
+                </button>
+              </div>
               <button
-                disabled={history.length === 1}
-                onClick={() => setHistory(history.slice(0, -1))}
+                className="primary"
+                disabled={!cards.length}
+                onClick={() => setPanel("크게 보여주기")}
               >
-                <Undo2 />
-                되돌리기
-              </button>
-              <button disabled={!cards.length} onClick={() => change([])}>
-                <Trash2 />
-                전체 지우기
+                <Maximize />
+                크게 보여주기
               </button>
             </div>
-            <button
-              className="primary"
-              disabled={!cards.length}
-              onClick={() => setPanel("크게 보여주기")}
+          </section>
+        </div>
+        <span role="status" className="sr">
+          {notice}
+        </span>
+        {temporary && (
+          <p role="alert">
+            기기 저장을 사용할 수 없어 설정과 즐겨찾기는 이 화면에서만 유지돼요.
+          </p>
+        )}
+        <div className="board">
+          <nav aria-label="장소별 표현">
+            {menu.map(({ id, name }) => {
+              const Icon = icons[id];
+              return (
+                <button
+                  key={id}
+                  data-place={id}
+                  aria-pressed={category === id}
+                  onClick={() => {
+                    setCategory(id);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  <Icon />
+                  <span>{name}</span>
+                  <ChevronRight size={18} />
+                </button>
+              );
+            })}
+          </nav>
+          <div>
+            <div
+              className="grid common"
+              role="group"
+              aria-label="항상 쓰는 표현"
             >
-              <Maximize />
-              크게 보여주기
-            </button>
+              {common.map((c) => tile(c, true))}
+            </div>
+            <div
+              className="grid library"
+              role="group"
+              aria-label={menu.find((m) => m.id === category)?.name}
+            >
+              {list.map((c) => tile(c))}
+            </div>
+            {!list.length && (
+              <div className="blank">
+                <Star />
+                <h2>자주 쓰는 그림을 모아 보세요</h2>
+                <p>그림의 별을 누르면 이 기기에 저장돼요.</p>
+                <button onClick={() => setCategory("basic")}>
+                  기본 표현으로 가기
+                </button>
+              </div>
+            )}
           </div>
-        </section>
-        <nav aria-label="장소별 표현">
-          {places.map((place, i) => {
-            const Icon = icons[i];
-            return (
-              <button
-                key={place}
-                aria-pressed={group === i}
-                onClick={() => setGroup(i)}
-              >
-                <Icon />
-                {place}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="grid">
-          {list.map((card, i) => {
-            const count = cards.filter((c) => c.label === card.label).length;
-            return (
-              <button
-                className="tile"
-                key={card.label}
-                data-color={i}
-                onClick={() => change([...cards, card])}
-              >
-                <Picture card={card} />
-                {count > 0 && (
-                  <b aria-label={count + "개 선택됨"}>
-                    {count === 1 ? <Check size={19} /> : count}
-                  </b>
-                )}
-              </button>
-            );
-          })}
         </div>
       </main>
       <dialog
         ref={dialog}
-        aria-label={panel}
-        className={panel === "크게 보여주기" ? "show" : ""}
-        onClose={() => setPanel("")}
+        aria-label={panel ?? undefined}
+        className={presenting ? "show" : ""}
+        onClose={() => {
+          if (panel === "그림 편집") {
+            // Restore keyboard focus to the moved card, or a nearby action after deletion.
+            const buttons = tray.current?.querySelectorAll("button");
+            const target =
+              buttons?.[Math.min(index, cards.length - 1)] ?? undo.current;
+            target?.focus();
+          }
+          setPanel(null);
+        }}
       >
         <div className="heading">
-          <h2>{panel}</h2>
-          <button aria-label="닫기" onClick={() => dialog.current?.close()}>
-            <X />
-          </button>
+          {presenting ? (
+            <button onClick={() => dialog.current?.close()}>
+              <ArrowLeft />
+              돌아가기
+            </button>
+          ) : (
+            <>
+              <h2>{panel}</h2>
+              <button aria-label="닫기" onClick={() => dialog.current?.close()}>
+                <X />
+              </button>
+            </>
+          )}
         </div>
         {panel === "사용 방법" && (
           <ol>
             <li>장소를 고르거나 기본 표현을 사용하세요.</li>
-            <li>그림을 누르면 위에 차례로 담겨요.</li>
-            <li>담은 그림을 누르면 옮기거나 지울 수 있어요.</li>
-            <li>‘크게 보여주기’를 눌러 상대방에게 보여주세요.</li>
+            <li>
+              그림을 누르면 위에 차례로 담겨요. 담은 그림이 많으면 옆으로 밀어
+              보세요.
+            </li>
+            <li>
+              담은 그림을 누르면 옮기거나 지울 수 있어요. 잘못 지웠다면
+              ‘되돌리기’를 누르세요.
+            </li>
+            <li>‘크게 보여주기’를 눌러 상대방에게 보여 주세요.</li>
+            <li>
+              그림의 별을 누르면 이 브라우저에 즐겨찾기가 저장돼요. 별을 다시
+              누르면 해제돼요. 공통 표현 네 개는 모든 장소에서 맨 앞에 나와요.
+            </li>
           </ol>
         )}
         {panel === "화면 설정" && (
-          <button
-            className="option"
-            aria-pressed={large}
-            onClick={() => setLarge(!large)}
-          >
-            <MessageSquareText /> 그림과 글자 크게 {large ? "켜짐" : "꺼짐"}
-          </button>
-        )}
-        {panel === "크게 보여주기" && (
-          <div className="display">
-            {cards.map((c, i) => (
-              <div key={i}>
-                <Picture card={c} />
-              </div>
-            ))}
-          </div>
-        )}
-        {panel === "그림 편집" && cards[index] && (
           <>
-            <div className="edit">
-              <Picture card={cards[index]} />
-            </div>
-            <div className="tools">
-              {([-1, 1] as const).map((d) => (
-                <button
-                  key={d}
-                  disabled={!cards[index + d]}
-                  onClick={() => {
-                    change(move(cards, index, d));
-                    setIndex(index + d);
-                  }}
-                >
-                  {d < 0 ? (
+            {(
+              [
+                { id: "largeCards", name: "그림 크게", Icon: Image },
+                { id: "largeText", name: "카드 글자 크게", Icon: Type },
+              ] as const
+            ).map(({ id, name, Icon }) => (
+              <button
+                key={id}
+                className="option"
+                aria-label={name}
+                aria-pressed={prefs[id]}
+                onClick={() => save({ ...prefs, [id]: !prefs[id] })}
+              >
+                <Icon />
+                {name}
+                <span>
+                  {prefs[id] ? (
                     <>
-                      <ArrowLeft />
-                      앞으로
+                      <Check />
+                      켜짐
                     </>
                   ) : (
-                    <>
-                      뒤로
-                      <ArrowRight />
-                    </>
+                    "꺼짐"
                   )}
-                </button>
-              ))}
-              <button
-                onClick={() => {
-                  change(cards.filter((_, i) => i !== index));
-                  dialog.current?.close();
-                }}
-              >
-                <Trash2 />
-                삭제
+                </span>
               </button>
-            </div>
+            ))}
+            <p>
+              {temporary
+                ? "이 화면에서만 유지돼요."
+                : "화면 설정과 즐겨찾기는 이 브라우저에 저장돼요. 담은 그림은 새로고침하면 지워져요."}
+            </p>
           </>
+        )}
+        {presenting && <Presentation cards={cards} />}
+        {panel === "그림 편집" && cards[index] && (
+          <Editor
+            cards={cards}
+            index={index}
+            shift={(d) => {
+              change(move(cards, index, d));
+              setIndex(index + d);
+            }}
+            remove={() => {
+              change(cards.filter((_, i) => i !== index));
+              setNotice(cards[index].label + " 삭제됨");
+              dialog.current?.close();
+            }}
+          />
         )}
       </dialog>
     </>

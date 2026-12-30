@@ -2,7 +2,10 @@
 
 [개발 계획](docs/talk-map-plan.md) · 그림으로 의사를 전달하는 모바일 웹 시제품
 
-Node.js 24 환경에서 다음 명령을 실행한다.
+## 3단계 · 실행 방법
+
+- **DB 연동** — [VS Code 실행 가이드 및 API 명세](docs/backend.md)를 따라 MySQL 8.4와 Spring Boot를 먼저 실행하고 프론트엔드를 `npm run dev:api`로 연다.
+- **그림판만 실행** — Node.js 24 환경에서 다음 명령을 실행한다. 이 모드는 내장된 카드 64개를 사용한다.
 
 ```sh
 cd frontend
@@ -31,9 +34,9 @@ npm run test:ui
 
 시스템 Chromium을 쓰면 설치를 생략하고 CHROMIUM_PATH 환경 변수에 실행 파일 경로를 지정한다. 테스트 서버는 127.0.0.1의 5183 포트를 사용한다. 실제 참여자를 위한 검증 과제는 [사용성 점검표](docs/usability.md)를 참고한다.
 
-현재 단계는 별도 서버 계정, 위치 정보, API 키가 필요 없다. 지도, TTS, 백엔드, 설치형 앱은 후속 단계다. 카드 의미는 사용자와 전문가 검토가 필요한 예시이며 의학적 판단에 사용하지 않는다.
+현재 단계는 별도 서버 계정, 위치 정보, API 키가 필요 없다. 지도, TTS, 관리자 기능, 설치형 앱은 후속 단계다. 카드 의미는 사용자와 전문가 검토가 필요한 예시이며 의학적 판단에 사용하지 않는다.
 
 ## 자료
 
-- 그림 목록은 frontend/src/cards.ts에서 관리한다. WebP 그림은 Microsoft Fluent Emoji (MIT, @lobehub/fluent-emoji-3d 1.1.0 제공)이며 [라이선스](frontend/public/cards/LICENSE.txt)를 동봉했다. 물컵 SVG는 프로젝트에서 제작했다.
+- 내장 그림 목록은 frontend/src/cards.ts에서 관리한다. WebP 그림은 Microsoft Fluent Emoji (MIT, @lobehub/fluent-emoji-3d 1.1.0 제공)이며 [라이선스](frontend/public/cards/LICENSE.txt)를 동봉했다. 물컵 SVG는 프로젝트에서 제작했다.
 - Noto Sans KR Variable은 [OFL](frontend/public/font-license.txt)에 따라 로컬에서 제공한다.

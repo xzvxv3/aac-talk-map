@@ -1,0 +1,20 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: talkmap
+      MYSQL_USER: talkmap
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run node scripts/init-db.mjs first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run node scripts/init-db.mjs first}
+      MYSQL_ROOT_HOST: localhost
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u talkmap talkmap -e "SELECT 1"']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  mysql-data:

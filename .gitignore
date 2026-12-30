@@ -6,3 +6,9 @@ dist/
 
 frontend/test-results/
 frontend/playwright-report/
+
+backend/.gradle/
+backend/build/
+backend/out/
+.idea/
+*.iml

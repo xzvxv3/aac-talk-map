@@ -1,4 +1,4 @@
-import { catalog, isCommon } from "./cards.ts";
+import { bundled, type BoardData } from "./cards.ts";
 
 export type Preferences = {
   largeCards: boolean;
@@ -7,7 +7,10 @@ export type Preferences = {
 };
 export const storageKey = "talk-map:preferences:v1";
 
-export function parsePreferences(raw: string | null): Preferences {
+export function parsePreferences(
+  raw: string | null,
+  data: BoardData = bundled,
+): Preferences {
   let input;
   try {
     input = JSON.parse(raw ?? "{}");
@@ -16,7 +19,7 @@ export function parsePreferences(raw: string | null): Preferences {
   }
   const ids: unknown[] = Array.isArray(input?.favorites) ? input.favorites : [];
   const allowed = new Set(
-    catalog.filter((card) => !isCommon(card)).map((card) => card.id),
+    data.categories.flatMap((group) => group.cards.map((card) => card.id)),
   );
   return {
     largeCards: input?.largeCards === true,

@@ -23,12 +23,13 @@ import {
 import "@fontsource-variable/noto-sans-kr";
 import "./style.css";
 import {
-  categories,
-  common,
+  bundled,
+  type BoardData,
   expressions,
   type Category,
   type Card,
 } from "./cards";
+import { loadCatalog } from "./catalogApi";
 import { move } from "./board";
 import {
   parsePreferences,
@@ -46,22 +47,30 @@ const icons = {
   office: Landmark,
   favorites: Star,
 };
-const menu = [...categories, { id: "favorites", name: "즐겨찾기" }] as const;
+
 type Panel = "사용 방법" | "화면 설정" | "그림 편집" | "크게 보여주기";
-function loadPreferences() {
+function loadPreferences(data: BoardData) {
   try {
-    return parsePreferences(localStorage.getItem(storageKey));
+    return parsePreferences(localStorage.getItem(storageKey), data);
   } catch {
     return parsePreferences(null);
   }
 }
 
-function App() {
+function App({
+  data,
+  source,
+}: {
+  data: BoardData;
+  source: "bundled" | "server" | "fallback";
+}) {
+  const { common, categories } = data;
+  const menu = [...categories, { id: "favorites", name: "즐겨찾기" }] as const;
   const [category, setCategory] = useState<Category>("basic");
   const [history, setHistory] = useState<Card[][]>([[]]);
   const cards = history.at(-1)!;
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [prefs, setPrefs] = useState(loadPreferences);
+  const [prefs, setPrefs] = useState(() => loadPreferences(data));
   const [temporary, setTemporary] = useState(false);
   const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -69,7 +78,7 @@ function App() {
   const undo = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(0);
   const change = (next: Card[]) => setHistory([...history.slice(-40), next]);
-  const list = expressions(category, prefs.favorites);
+  const list = expressions(category, prefs.favorites, data);
   const presenting = panel === "크게 보여주기";
   const save = (next: Preferences) => {
     setPrefs(next);
@@ -152,6 +161,7 @@ function App() {
         </div>
       </header>
       <main
+        data-catalog={source}
         className={[
           prefs.largeCards ? "large" : "",
           prefs.largeText ? "big" : "",
@@ -219,6 +229,11 @@ function App() {
         <span role="status" className="sr">
           {notice}
         </span>
+        {source === "fallback" && (
+          <p role="status">
+            서버에 연결하지 못해 기기에 포함된 그림을 사용하고 있어요.
+          </p>
+        )}
         {temporary && (
           <p role="alert">
             기기 저장을 사용할 수 없어 설정과 즐겨찾기는 이 화면에서만 유지돼요.
@@ -351,6 +366,10 @@ function App() {
               </button>
             ))}
             <p>
+              그림 목록 ·{" "}
+              {source === "server" ? "서버에서 불러옴" : "기본 내장 그림"}
+            </p>
+            <p>
               {temporary
                 ? "이 화면에서만 유지돼요."
                 : "화면 설정과 즐겨찾기는 이 브라우저에 저장돼요. 담은 그림은 새로고침하면 지워져요."}
@@ -377,4 +396,14 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const root = createRoot(document.getElementById("root")!);
+if (import.meta.env.PROD || import.meta.env.MODE === "api") {
+  root.render(
+    <main>
+      <p role="status">그림을 불러오고 있어요…</p>
+    </main>,
+  );
+  loadCatalog().then((result) => root.render(<App {...result} />));
+} else {
+  root.render(<App data={bundled} source="bundled" />);
+}

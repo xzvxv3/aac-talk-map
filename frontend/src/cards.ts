@@ -106,13 +106,27 @@ export const catalog: Card[] = [
   ...common,
   ...categories.flatMap<Card>((group) => group.cards),
 ];
-export const isCommon = (card: Card) =>
-  common.some((item) => item.id === card.id);
 
-export function expressions(category: Category, favorites: string[]): Card[] {
-  if (category === "favorites")
-    return favorites
-      .flatMap((id) => catalog.find((c) => c.id === id) ?? [])
-      .filter((c) => !isCommon(c));
-  return categories.find((group) => group.id === category)!.cards.slice();
+export type BoardData = {
+  common: readonly Card[];
+  categories: readonly {
+    id: Exclude<Category, "favorites">;
+    name: string;
+    cards: readonly Card[];
+  }[];
+};
+export const bundled: BoardData = { common, categories };
+
+export function expressions(
+  category: Category,
+  favorites: string[],
+  data: BoardData = bundled,
+): readonly Card[] {
+  if (category === "favorites") {
+    const available = new Map(
+      data.categories.flatMap((g) => g.cards).map((card) => [card.id, card]),
+    );
+    return favorites.flatMap((id) => available.get(id) ?? []);
+  }
+  return data.categories.find((group) => group.id === category)!.cards;
 }

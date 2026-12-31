@@ -1,3 +1,4 @@
+import { useSpeech, SpeakButton, SpeechOptions } from "./Speech";
 import { MessageEditor } from "./MessageEditor";
 import { PencilLine } from "lucide-react";
 import { Offline } from "./Offline";
@@ -102,6 +103,7 @@ function App({
   const original = cards.map((c) => c.label).join(" ");
   const message = custom || original;
   const [panel, setPanel] = useState<Panel | null>(null);
+  const speech = useSpeech(message, panel);
   const [guest, setPrefs] = useState(() => loadPreferences(data));
   const prefs = account.preferences ?? guest;
   const [temporary, setTemporary] = useState(false);
@@ -319,7 +321,13 @@ function App({
               </span>
               <strong>문장 수정</strong>
             </button>
+            <SpeakButton speech={speech} disabled={!cards.length} />
           </div>
+          {!panel && speech.error && (
+            <p className="speech-error" role="alert">
+              {speech.error}
+            </p>
+          )}
         </div>
         <span role="status" className="sr">
           {notice}
@@ -447,10 +455,13 @@ function App({
       >
         <div className="heading">
           {presenting ? (
-            <button onClick={() => dialog.current?.close()}>
-              <ArrowLeft />
-              돌아가기
-            </button>
+            <>
+              <button onClick={() => dialog.current?.close()}>
+                <ArrowLeft />
+                돌아가기
+              </button>
+              <SpeakButton speech={speech} />
+            </>
           ) : (
             <>
               <h2>{panel}</h2>
@@ -460,6 +471,11 @@ function App({
             </>
           )}
         </div>
+        {presenting && speech.error && (
+          <p className="speech-error" role="alert">
+            {speech.error}
+          </p>
+        )}
         {panel === "내 계정" && (
           <AccountPanel
             session={session}
@@ -541,6 +557,10 @@ function App({
               저장돼요. 별을 다시 누르면 해제돼요. 공통 표현 네 개는 모든
               장소에서 맨 앞에 나와요.
             </li>
+            <li>
+              ‘읽어주기’를 누르면 한국어 음성이 재생돼요. ‘정지’로 멈추고 화면
+              설정에서 속도와 반복 횟수를 조절하세요.
+            </li>
             {source === "server" && (
               <li>
                 로그인하고 ‘문장 저장’을 누르면 즐겨찾기에서 같은 순서로 다시
@@ -578,6 +598,7 @@ function App({
                 </span>
               </button>
             ))}
+            <SpeechOptions speech={speech} />
             <p>
               그림 목록 ·{" "}
               {source === "server" ? "서버에서 불러옴" : "기본 내장 그림"}

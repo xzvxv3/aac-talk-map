@@ -100,3 +100,67 @@
     font-size: 16px;
   }
 }
+.speak {
+  min-width: 112px;
+  background: #e0f5ef;
+  color: #075f56;
+}
+.message-bar button.speak {
+  min-width: 112px;
+}
+.speak.playing,
+.message-bar button.playing {
+  background: #a0332b;
+  color: white;
+  border-color: #a0332b;
+}
+.speech-error {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.speech-options {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.speech-options h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.speech-options label {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  font-weight: 650;
+}
+.speech-options select {
+  font: inherit;
+  font-size: 16px;
+  padding: 8px;
+  min-height: 48px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #91a3ae;
+  border-radius: 12px;
+}
+.speech-options small {
+  color: #475e70;
+  line-height: 1.6;
+}
+@media (max-width: 540px) {
+  .message-bar button.speak {
+    min-width: 96px;
+  }
+  .phrase:not(.custom):disabled span {
+    font-size: 14px;
+  }
+  .show .heading {
+    padding: 8px;
+  }
+  .show .heading button {
+    padding: 0 10px;
+    font-size: 16px;
+  }
+}

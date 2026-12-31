@@ -1,3 +1,4 @@
+import { Offline } from "./Offline";
 import { useRef, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -560,6 +561,15 @@ function App({
                   : "화면 설정과 즐겨찾기는 이 브라우저에 저장돼요. 담은 그림은 새로고침하면 지워져요."}
             </p>
           </>
+        )}
+        {import.meta.env.PROD && (
+          <div hidden={panel !== "화면 설정"}>
+            <Offline />
+            <p>
+              홈 화면에 추가하려면 브라우저 메뉴에서 앱 설치를 선택하세요.
+              iPhone은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.
+            </p>
+          </div>
         )}
         {panel === "화면 설정" && account.error && (
           <p role="alert">{account.error}</p>

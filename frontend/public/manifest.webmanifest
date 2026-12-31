@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Talk Map · 그림으로 말하기",
+  "short_name": "Talk Map",
+  "description": "장소에 맞는 그림을 고르고 내 뜻을 전해요.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#007c70",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

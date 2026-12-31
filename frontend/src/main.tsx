@@ -2,6 +2,9 @@ import { useRef, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   CircleHelp,
+  UserRound,
+  CircleUserRound,
+  Bookmark,
   MapPinned,
   MapPin,
   Settings,
@@ -42,6 +45,11 @@ import {
 import { PlaceFinder, demoMode } from "./places/PlaceFinder";
 import { Picture, Tile, Editor, Presentation } from "./Pictures";
 
+import { readSession, useAccount, type Session } from "./account";
+import { AccountPanel, Sentences } from "./AccountPanel";
+import { AdminPanel } from "./AdminPanel";
+import "./account.css";
+
 const icons = {
   basic: LayoutGrid,
   health: Hospital,
@@ -52,7 +60,13 @@ const icons = {
 };
 
 type Panel =
-  "지도에서 찾기" | "사용 방법" | "화면 설정" | "그림 편집" | "크게 보여주기";
+  | "내 계정"
+  | "카드 관리"
+  | "지도에서 찾기"
+  | "사용 방법"
+  | "화면 설정"
+  | "그림 편집"
+  | "크게 보여주기";
 function loadPreferences(data: BoardData) {
   try {
     return parsePreferences(localStorage.getItem(storageKey), data);
@@ -62,12 +76,17 @@ function loadPreferences(data: BoardData) {
 }
 
 function App({
-  data,
+  data: initial,
+  session = null,
   source,
 }: {
   data: BoardData;
+  session?: Session | null;
   source: "bundled" | "server" | "fallback";
 }) {
+  const [data, setData] = useState(initial);
+  const account = useAccount(session);
+  const { user } = account;
   const { common, categories } = data;
   const menu = [...categories, { id: "favorites", name: "즐겨찾기" }] as const;
   const [category, setCategory] = useState<Category>("basic");
@@ -75,7 +94,8 @@ function App({
   const [history, setHistory] = useState<Card[][]>([[]]);
   const cards = history.at(-1)!;
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [prefs, setPrefs] = useState(() => loadPreferences(data));
+  const [guest, setPrefs] = useState(() => loadPreferences(data));
+  const prefs = account.preferences ?? guest;
   const [temporary, setTemporary] = useState(false);
   const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -84,8 +104,20 @@ function App({
   const [index, setIndex] = useState(0);
   const change = (next: Card[]) => setHistory([...history.slice(-40), next]);
   const list = expressions(category, prefs.favorites, data);
+  const saved = account.sentences.some(
+    (s) =>
+      s.cards.length === cards.length &&
+      s.cards.every((id, i) => cards[i].id === id),
+  );
   const presenting = panel === "크게 보여주기";
   const save = (next: Preferences) => {
+    if (user) {
+      const valid = expressions("favorites", next.favorites, data);
+      return account.savePreferences({
+        ...next,
+        favorites: valid.map((card) => card.id),
+      });
+    }
     setPrefs(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
@@ -138,7 +170,7 @@ function App({
   return (
     <>
       <header>
-        <div className="bar">
+        <div className={"bar" + (source === "server" ? " connected" : "")}>
           <div className="logo">
             <svg width="42" height="44" viewBox="0 0 44 46" aria-hidden="true">
               <path
@@ -154,7 +186,7 @@ function App({
                 <path d="M15 16v2m14-2v2M15 25q7 8 14 0" />
               </g>
             </svg>
-            Talk Map
+            <span>Talk Map</span>
           </div>
           <h1>바로 표현하기</h1>
           <button
@@ -170,6 +202,15 @@ function App({
           <button onClick={() => setPanel("화면 설정")}>
             <Settings /> <span>화면 설정</span>
           </button>
+          {source === "server" && (
+            <button
+              className={user ? "signed" : ""}
+              onClick={() => setPanel("내 계정")}
+            >
+              {user ? <CircleUserRound /> : <UserRound />}
+              <span>{user ? "내 계정" : "로그인"}</span>
+            </button>
+          )}
         </div>
       </header>
       <main
@@ -203,7 +244,7 @@ function App({
                 ))
               )}
             </div>
-            <div className="actions">
+            <div className={user ? "actions member-actions" : "actions"}>
               <div>
                 <button
                   ref={undo}
@@ -226,6 +267,21 @@ function App({
                   <Trash2 />
                   전체 지우기
                 </button>
+                {user && (
+                  <button
+                    className={saved ? "saved" : ""}
+                    disabled={
+                      !cards.length ||
+                      saved ||
+                      account.busy ||
+                      cards.length > 40
+                    }
+                    onClick={() => account.saveSentence(cards)}
+                  >
+                    <Bookmark fill={saved ? "currentColor" : "none"} />
+                    {saved ? "저장됨" : "문장 저장"}
+                  </button>
+                )}
               </div>
               <button
                 className="primary"
@@ -246,6 +302,16 @@ function App({
             서버에 연결하지 못해 기기에 포함된 그림을 사용하고 있어요.
           </p>
         )}
+        {source === "server" && !session && (
+          <p role="alert">
+            계정에 연결하지 못해 비회원으로 사용 중이에요. 설정과 즐겨찾기는 이
+            기기에 저장돼요.
+          </p>
+        )}
+        {user && cards.length > 40 && (
+          <p role="status">문장은 한 번에 그림 40장까지 저장할 수 있어요.</p>
+        )}
+        {account.error && !panel && <p role="alert">{account.error}</p>}
         {temporary && (
           <p role="alert">
             기기 저장을 사용할 수 없어 설정과 즐겨찾기는 이 화면에서만 유지돼요.
@@ -300,6 +366,19 @@ function App({
             >
               {common.map((c) => tile(c, true))}
             </div>
+            {category === "favorites" && user && (
+              <Sentences
+                data={data}
+                sentences={account.sentences}
+                busy={account.busy}
+                remove={account.remove}
+                restore={(items) => {
+                  change(items);
+                  setNotice("저장한 문장을 불러왔어요.");
+                  window.scrollTo(0, 0);
+                }}
+              />
+            )}
             <div
               className="grid library"
               role="group"
@@ -311,7 +390,9 @@ function App({
               <div className="blank">
                 <Star />
                 <h2>자주 쓰는 그림을 모아 보세요</h2>
-                <p>그림의 별을 누르면 이 기기에 저장돼요.</p>
+                <p>
+                  그림의 별을 누르면 {user ? "내 계정" : "이 기기"}에 저장돼요.
+                </p>
                 <button onClick={() => setCategory("basic")}>
                   기본 표현으로 가기
                 </button>
@@ -352,6 +433,46 @@ function App({
             </>
           )}
         </div>
+        {panel === "내 계정" && (
+          <AccountPanel
+            session={session}
+            admin={() => setPanel("카드 관리")}
+            favorites={() => {
+              setPlaceName("");
+              setCategory("favorites");
+              dialog.current?.close();
+              window.scrollTo(0, 0);
+            }}
+          />
+        )}
+        {panel === "카드 관리" && session?.user?.admin && (
+          <AdminPanel
+            csrf={session.csrf}
+            data={data}
+            refresh={async () => {
+              const result = await loadCatalog();
+              if (result.source !== "server")
+                throw new Error(
+                  "저장은 완료됐어요. 새로고침해서 그림판을 확인해 주세요.",
+                );
+              setData(result.data);
+              // Preserve complete drafts when unrelated cards are edited.
+              const byId = new Map(
+                [
+                  ...result.data.common,
+                  ...result.data.categories.flatMap((group) => group.cards),
+                ].map((card) => [card.id, card]),
+              );
+              setHistory((previous) =>
+                previous.map((row) =>
+                  row.every((c) => byId.has(c.id))
+                    ? row.map((c) => byId.get(c.id)!)
+                    : [],
+                ),
+              );
+            }}
+          />
+        )}
         {panel === "지도에서 찾기" && (
           <PlaceFinder
             labels={
@@ -386,9 +507,16 @@ function App({
             </li>
             <li>‘크게 보여주기’를 눌러 상대방에게 보여 주세요.</li>
             <li>
-              그림의 별을 누르면 이 브라우저에 즐겨찾기가 저장돼요. 별을 다시
-              누르면 해제돼요. 공통 표현 네 개는 모든 장소에서 맨 앞에 나와요.
+              그림의 별을 누르면 {user ? "내 계정" : "이 브라우저"}에 즐겨찾기가
+              저장돼요. 별을 다시 누르면 해제돼요. 공통 표현 네 개는 모든
+              장소에서 맨 앞에 나와요.
             </li>
+            {source === "server" && (
+              <li>
+                로그인하고 ‘문장 저장’을 누르면 즐겨찾기에서 같은 순서로 다시
+                담을 수 있어요.
+              </li>
+            )}
           </ol>
         )}
         {panel === "화면 설정" && (
@@ -425,11 +553,16 @@ function App({
               {source === "server" ? "서버에서 불러옴" : "기본 내장 그림"}
             </p>
             <p>
-              {temporary
-                ? "이 화면에서만 유지돼요."
-                : "화면 설정과 즐겨찾기는 이 브라우저에 저장돼요. 담은 그림은 새로고침하면 지워져요."}
+              {user
+                ? "화면 설정과 즐겨찾기는 내 계정에 저장돼요. 문장은 직접 저장한 경우에만 다시 볼 수 있어요."
+                : temporary
+                  ? "이 화면에서만 유지돼요."
+                  : "화면 설정과 즐겨찾기는 이 브라우저에 저장돼요. 담은 그림은 새로고침하면 지워져요."}
             </p>
           </>
+        )}
+        {panel === "화면 설정" && account.error && (
+          <p role="alert">{account.error}</p>
         )}
         {presenting && <Presentation cards={cards} />}
         {panel === "그림 편집" && cards[index] && (
@@ -458,7 +591,11 @@ if (import.meta.env.PROD || import.meta.env.MODE === "api") {
       <p role="status">그림을 불러오고 있어요…</p>
     </main>,
   );
-  loadCatalog().then((result) => root.render(<App {...result} />));
+  Promise.all([loadCatalog(), readSession()]).then(([result, session]) =>
+    root.render(
+      <App {...result} session={result.source === "server" ? session : null} />,
+    ),
+  );
 } else {
   root.render(<App data={bundled} source="bundled" />);
 }

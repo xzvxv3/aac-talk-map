@@ -1,0 +1,308 @@
+.bar .signed,
+.member-actions button.saved {
+  color: #00685c;
+  background: #e0f6ee;
+  border-color: #a9dbcf;
+}
+.member-actions > div {
+  gap: 6px;
+}
+.member-actions > div button {
+  font-size: 14px;
+  gap: 4px;
+  padding: 3px 0;
+  white-space: nowrap;
+}
+.member-actions > div svg {
+  width: 18px;
+}
+.account form,
+.account label,
+.manage,
+.sentences {
+  display: grid;
+  gap: 14px;
+}
+.account label {
+  gap: 6px;
+  font-weight: 650;
+}
+.account input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #97aab6;
+  border-radius: 12px;
+  color: var(--ink);
+  padding: 11px 14px;
+  font: inherit;
+  font-weight: 500;
+  font-size: 16px;
+  background: white;
+}
+.account input:focus-visible {
+  outline: 3px solid #2850cc;
+}
+.account input::placeholder {
+  color: #607180;
+}
+.account .switch,
+.identity,
+.sentence,
+.strip,
+.account .visibility {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.account .switch,
+.identity {
+  background: var(--page);
+  border-radius: 16px;
+  padding: 5px;
+}
+.account .switch button {
+  flex: 1;
+  background: transparent;
+}
+.account button[aria-pressed="true"] {
+  color: #006b60;
+  background: #e1f6f1;
+  border: 2px solid var(--teal);
+}
+.account .switch button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 2px 6px #20364e15;
+  border: none;
+}
+.account p:last-child,
+.manage p,
+.sentences p {
+  margin: 0;
+  font-size: 15px;
+}
+.account form + p:last-child,
+.account form + p {
+  margin-top: 16px;
+}
+p[role="alert"] {
+  color: #922b1e;
+  background: #fff2ee;
+  border-radius: 10px;
+  padding: 12px;
+}
+.account p[role="alert"] {
+  margin-top: 10px;
+}
+.identity {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.identity b,
+.entries b {
+  font-size: 14px;
+  color: #00685c;
+  margin-left: auto;
+}
+.account small {
+  color: #53677a;
+  font-weight: 500;
+}
+.manage .back {
+  justify-self: start;
+}
+.manage fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.manage legend {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.groups,
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.groups button,
+.pictures button {
+  font-size: 15px;
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+}
+.pictures {
+  max-height: 154px;
+  overflow-y: auto;
+  padding: 5px;
+}
+.pictures button {
+  width: 56px;
+  height: 56px;
+  padding: 4px;
+}
+.pictures img,
+.entries img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.entries {
+  max-height: 46dvh;
+  overflow: auto;
+  padding: 6px;
+}
+.entries:empty:before {
+  content: "일치하는 카드가 없어요.";
+}
+.entries button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  gap: 14px;
+}
+.entries span {
+  margin-right: auto;
+}
+.entries small {
+  display: block;
+}
+.visibility {
+  min-height: 44px;
+  cursor: pointer;
+}
+.visibility input {
+  height: 24px;
+  width: 24px;
+  accent-color: var(--teal);
+}
+.sentences {
+  margin: 18px 0;
+  gap: 10px;
+}
+.sentences h2 {
+  font-size: 19px;
+}
+.sentences small {
+  color: var(--teal);
+}
+.sentence {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.sentence > button:first-child {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+  padding: 6px;
+  gap: 5px;
+}
+.sentence > button:last-child,
+.sentence > div button {
+  min-width: 48px;
+  background: #f3f6fa;
+  font-size: 15px;
+}
+.sentence > div button:first-child {
+  color: #922b1e;
+  background: #fff2ee;
+}
+.sentence > div button {
+  width: 100%;
+}
+.strip {
+  flex-wrap: wrap;
+}
+.strip img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.big .sentence > button:first-child {
+  font-size: 21px;
+}
+@media (max-width: 1000px) {
+  .connected button span {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    overflow: hidden;
+  }
+  .connected button:not(.find-place) {
+    padding: 0;
+    width: 46px;
+  }
+  .connected {
+    gap: 4px;
+  }
+  .member-actions > div button {
+    flex-direction: column;
+    gap: 0;
+    font-size: 13px;
+  }
+  .member-actions > div button svg {
+    height: 20px;
+  }
+}
+@media (max-width: 540px) {
+  .member-actions > div {
+    flex: 1.85;
+    gap: 4px;
+  }
+  .member-actions > div button {
+    font-size: 12px;
+  }
+  .member-actions .primary {
+    font-size: 14px;
+  }
+  .account .primary {
+    font-size: 17px;
+  }
+}
+@media (max-width: 400px) {
+  .connected .logo span {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    overflow: hidden;
+  }
+  .connected .logo svg {
+    width: 36px;
+  }
+}
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  background: var(--page);
+  border-radius: 14px;
+  margin-bottom: 6px;
+}
+.preview img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+@media (max-width: 540px) {
+  .strip img {
+    width: 40px;
+    height: 40px;
+  }
+  .manage {
+    font-size: 16px;
+  }
+  dialog:has(.manage) {
+    padding: 16px;
+  }
+}

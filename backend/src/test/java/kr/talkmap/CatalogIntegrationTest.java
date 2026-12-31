@@ -49,6 +49,6 @@ class CatalogIntegrationTest {
 
     @Test
     void catalogIsReadOnly() throws Exception {
-        api.perform(post("/api/v1/catalog")).andExpect(status().isMethodNotAllowed());
+        api.perform(post("/api/v1/catalog")).andExpect(status().isForbidden());
     }
 }

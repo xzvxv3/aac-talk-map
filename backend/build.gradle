@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'kr.talkmap'
-version = '0.3.0'
+version = '0.5.0'
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
@@ -16,6 +16,7 @@ dependencies {
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.flywaydb:flyway-core'
     runtimeOnly 'org.flywaydb:flyway-mysql'
     runtimeOnly 'com.mysql:mysql-connector-j'

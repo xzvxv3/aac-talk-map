@@ -1,0 +1,171 @@
+.device-note {
+  display: block;
+  color: #46576b;
+  font-size: 14px;
+}
+.extra .large .library,
+.extra .large .common {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.extra .large .choose img {
+  width: min(76%, 175px);
+}
+.extra .large .choose {
+  font-size: clamp(22px, 3.5vw, 32px);
+}
+.extra .large .choose {
+  min-height: 195px;
+}
+.contrast {
+  --ink: #081622;
+  --teal: #00544e;
+  --line: #293f52;
+  --page: #edf2f4;
+}
+.contrast
+  :is(
+    .grid button.choose,
+    .tray button,
+    .sentence,
+    .composer,
+    .tray,
+    .account input,
+    .speech-options select,
+    button.option,
+    nav button,
+    .actions button,
+    .message-bar button,
+    .show button,
+    .bar button
+  ) {
+  border: 2px solid var(--line);
+}
+.contrast .grid .choose {
+  background: white;
+}
+.contrast .grid .selected .choose {
+  background: #fff4bd;
+  box-shadow: inset 0 0 0 4px #081622;
+}
+.contrast button[aria-pressed="true"]:not(.star),
+.contrast button.primary:enabled {
+  color: white;
+  background: #003d39;
+}
+.contrast nav button[aria-pressed="true"] svg {
+  color: white;
+}
+.contrast .tile .star {
+  color: #132131;
+}
+.contrast button:disabled {
+  color: #374356;
+  background: #e3e7eb;
+}
+.contrast button:focus-visible {
+  outline: 4px solid #0025cd;
+  outline-offset: 2px;
+}
+.contrast .tray {
+  background: white;
+}
+.contrast p,
+.contrast .empty,
+.contrast .bar button,
+.contrast .option span {
+  color: var(--ink);
+}
+.contrast .option[aria-pressed="true"] span {
+  color: white;
+}
+.contrast .large-message {
+  color: black;
+}
+.contrast .speech-error {
+  color: #721b12;
+}
+.contrast .heading button,
+.contrast .tools button {
+  border: 2px solid var(--line);
+}
+.tray button {
+  max-width: min(85vw, 370px);
+  white-space: normal;
+}
+.tray button span {
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.phrase:not(:disabled) span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.3;
+  padding-block: 2px;
+}
+.phrase:not(:disabled) {
+  min-height: 48px;
+}
+.show .heading {
+  z-index: 1;
+}
+button,
+select,
+input,
+textarea {
+  scroll-margin-block: 6px;
+}
+@media (max-width: 740px) {
+  .extra .large .library {
+    grid-template-columns: 1fr;
+  }
+  .extra .large .common .choose {
+    min-height: 158px;
+  }
+  .extra .large .common .choose img {
+    width: min(82%, 128px);
+  }
+  .extra .large .common .choose {
+    font-size: 20px;
+  }
+  .extra .large .library .choose img {
+    width: min(70%, 160px);
+  }
+  .extra .large .library .choose {
+    font-size: 26px;
+  }
+  .message-bar .phrase:disabled span {
+    display: none;
+  }
+  .message-bar .phrase:disabled {
+    justify-content: center;
+  }
+  .message-bar .phrase:disabled strong {
+    color: #485b6a;
+  }
+}
+@media (max-width: 375px) {
+  .message-bar .phrase {
+    padding-inline: 7px;
+  }
+  .message-bar .phrase:not(:disabled) strong {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-height: 735px) {
+  nav {
+    position: static;
+  }
+}
+@media (max-height: 570px) {
+  .sticky {
+    position: static;
+  }
+}

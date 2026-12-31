@@ -53,6 +53,7 @@ import { readSession, useAccount, type Session } from "./account";
 import { AccountPanel, Sentences } from "./AccountPanel";
 import { AdminPanel } from "./AdminPanel";
 import "./account.css";
+import { useDisplay, DisplayOptions, useComposerOffset } from "./Accessibility";
 
 const icons = {
   basic: LayoutGrid,
@@ -106,6 +107,9 @@ function App({
   const speech = useSpeech(message, panel);
   const [guest, setPrefs] = useState(() => loadPreferences(data));
   const prefs = account.preferences ?? guest;
+  const display = useDisplay(prefs.largeCards);
+  const composer = useRef<HTMLDivElement>(null);
+  useComposerOffset(composer);
   const [temporary, setTemporary] = useState(false);
   const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -232,7 +236,7 @@ function App({
           prefs.largeText ? "big" : "",
         ].join(" ")}
       >
-        <div className="sticky">
+        <div className="sticky" ref={composer}>
           <section className="composer" aria-label="선택한 그림">
             <div className="tray" ref={tray}>
               {!cards.length ? (
@@ -598,6 +602,7 @@ function App({
                 </span>
               </button>
             ))}
+            <DisplayOptions display={display} />
             <SpeechOptions speech={speech} />
             <p>
               그림 목록 ·{" "}
@@ -605,7 +610,7 @@ function App({
             </p>
             <p>
               {user
-                ? "화면 설정과 즐겨찾기는 내 계정에 저장돼요. 문장은 직접 저장한 경우에만 다시 볼 수 있어요."
+                ? "기본 그림·글자 크기와 즐겨찾기는 내 계정에 저장돼요. 문장은 직접 저장한 경우에만 다시 볼 수 있어요."
                 : temporary
                   ? "이 화면에서만 유지돼요."
                   : "화면 설정과 즐겨찾기는 이 브라우저에 저장돼요. 담은 그림은 새로고침하면 지워져요."}

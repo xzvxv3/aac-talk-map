@@ -1,3 +1,5 @@
+import { MessageEditor } from "./MessageEditor";
+import { PencilLine } from "lucide-react";
 import { Offline } from "./Offline";
 import { useRef, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -61,6 +63,7 @@ const icons = {
 };
 
 type Panel =
+  | "문장 수정"
   | "내 계정"
   | "카드 관리"
   | "지도에서 찾기"
@@ -92,8 +95,12 @@ function App({
   const menu = [...categories, { id: "favorites", name: "즐겨찾기" }] as const;
   const [category, setCategory] = useState<Category>("basic");
   const [placeName, setPlaceName] = useState("");
-  const [history, setHistory] = useState<Card[][]>([[]]);
-  const cards = history.at(-1)!;
+  const [history, setHistory] = useState<{ cards: Card[]; custom: string }[]>([
+    { cards: [], custom: "" },
+  ]);
+  const { cards, custom } = history.at(-1)!;
+  const original = cards.map((c) => c.label).join(" ");
+  const message = custom || original;
   const [panel, setPanel] = useState<Panel | null>(null);
   const [guest, setPrefs] = useState(() => loadPreferences(data));
   const prefs = account.preferences ?? guest;
@@ -103,10 +110,12 @@ function App({
   const tray = useRef<HTMLDivElement>(null);
   const undo = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(0);
-  const change = (next: Card[]) => setHistory([...history.slice(-40), next]);
+  const change = (next: Card[], custom = "") =>
+    setHistory([...history.slice(-40), { cards: next, custom }]);
   const list = expressions(category, prefs.favorites, data);
   const saved = account.sentences.some(
     (s) =>
+      (s.text || "") === custom &&
       s.cards.length === cards.length &&
       s.cards.every((id, i) => cards[i].id === id),
   );
@@ -252,7 +261,9 @@ function App({
                   disabled={history.length === 1}
                   onClick={() => {
                     setHistory(history.slice(0, -1));
-                    setNotice("되돌리기, 총 " + history.at(-2)!.length + "장");
+                    setNotice(
+                      "되돌리기, 총 " + history.at(-2)!.cards.length + "장",
+                    );
                   }}
                 >
                   <Undo2 />
@@ -277,7 +288,7 @@ function App({
                       account.busy ||
                       cards.length > 40
                     }
-                    onClick={() => account.saveSentence(cards)}
+                    onClick={() => account.saveSentence(cards, custom)}
                   >
                     <Bookmark fill={saved ? "currentColor" : "none"} />
                     {saved ? "저장됨" : "문장 저장"}
@@ -294,6 +305,21 @@ function App({
               </button>
             </div>
           </section>
+          <div className="message-bar">
+            <button
+              className={"phrase" + (custom ? " custom" : "")}
+              disabled={!cards.length}
+              aria-label="문장 수정"
+              aria-describedby="message"
+              onClick={() => setPanel("문장 수정")}
+            >
+              <PencilLine size={20} />
+              <span id="message">
+                {message || "그림을 담으면 문장이 보여요"}
+              </span>
+              <strong>문장 수정</strong>
+            </button>
+          </div>
         </div>
         <span role="status" className="sr">
           {notice}
@@ -373,8 +399,8 @@ function App({
                 sentences={account.sentences}
                 busy={account.busy}
                 remove={account.remove}
-                restore={(items) => {
-                  change(items);
+                restore={(items, text) => {
+                  change(items, text);
                   setNotice("저장한 문장을 불러왔어요.");
                   window.scrollTo(0, 0);
                 }}
@@ -466,9 +492,9 @@ function App({
               );
               setHistory((previous) =>
                 previous.map((row) =>
-                  row.every((c) => byId.has(c.id))
-                    ? row.map((c) => byId.get(c.id)!)
-                    : [],
+                  row.cards.every((c) => byId.has(c.id))
+                    ? { ...row, cards: row.cards.map((c) => byId.get(c.id)!) }
+                    : { cards: [], custom: "" },
                 ),
               );
             }}
@@ -506,7 +532,10 @@ function App({
               담은 그림을 누르면 옮기거나 지울 수 있어요. 잘못 지웠다면
               ‘되돌리기’를 누르세요.
             </li>
-            <li>‘크게 보여주기’를 눌러 상대방에게 보여 주세요.</li>
+            <li>
+              필요하면 ‘문장 수정’에서 원하는 문구를 입력하고 적용하세요. ‘크게
+              보여주기’를 누르면 수정한 문장이나 고른 그림을 보여 줄 수 있어요.
+            </li>
             <li>
               그림의 별을 누르면 {user ? "내 계정" : "이 브라우저"}에 즐겨찾기가
               저장돼요. 별을 다시 누르면 해제돼요. 공통 표현 네 개는 모든
@@ -574,7 +603,22 @@ function App({
         {panel === "화면 설정" && account.error && (
           <p role="alert">{account.error}</p>
         )}
-        {presenting && <Presentation cards={cards} />}
+        {panel === "문장 수정" && (
+          <MessageEditor
+            text={message}
+            original={original}
+            apply={(next) => {
+              if (next !== custom) change(cards, next);
+              dialog.current?.close();
+            }}
+          />
+        )}
+        {presenting &&
+          (custom ? (
+            <p className="large-message">{custom}</p>
+          ) : (
+            <Presentation cards={cards} />
+          ))}
         {panel === "그림 편집" && cards[index] && (
           <Editor
             cards={cards}

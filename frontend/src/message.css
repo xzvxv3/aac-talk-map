@@ -1,0 +1,102 @@
+.message-editor {
+  display: grid;
+  gap: 8px;
+}
+.message-editor textarea {
+  font: inherit;
+  font-size: 22px;
+  line-height: 1.55;
+  color: var(--ink);
+  border: 2px solid #8da5b3;
+  width: 100%;
+  border-radius: 14px;
+  padding: 12px;
+  resize: vertical;
+  min-height: 100px;
+}
+.message-editor textarea:focus-visible {
+  outline: 3px solid #2850cc;
+  outline-offset: 2px;
+}
+.message-editor small {
+  color: #486072;
+  text-align: right;
+}
+.message-editor p,
+.message-editor .option {
+  margin: 0;
+}
+.message-editor .primary {
+  font-size: 18px;
+}
+.message-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.message-bar button {
+  min-width: 0;
+  font-size: 16px;
+  padding: 0 16px;
+  color: #075f56;
+  background: #e0f5ef;
+  border: 1px solid #b1dad2;
+}
+.message-bar button:disabled {
+  color: #536576;
+  background: #f0f4f7;
+  border-color: var(--line);
+}
+.message-bar .phrase {
+  flex: 1;
+  justify-content: flex-start;
+  background: white;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.phrase span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  text-align: left;
+  font-size: 18px;
+}
+.phrase strong {
+  white-space: nowrap;
+  color: var(--teal);
+}
+.phrase.custom {
+  border-color: var(--teal);
+}
+.big .phrase span {
+  font-size: 22px;
+}
+.large-message {
+  color: var(--ink);
+  white-space: pre-wrap;
+  font-size: clamp(40px, 8vw, 112px);
+  font-weight: 760;
+  line-height: 1.4;
+  display: grid;
+  align-content: center;
+  min-height: calc(100dvh - 76px);
+  text-align: center;
+  margin: 0;
+  padding: 4vw 5vw 8vw;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  .message-bar {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .message-bar button {
+    font-size: 14px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .phrase span {
+    font-size: 16px;
+  }
+}

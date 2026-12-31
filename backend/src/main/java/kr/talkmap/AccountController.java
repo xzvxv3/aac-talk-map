@@ -25,10 +25,10 @@ class AccountController {
 
     record Registration(String username, String password) {}
     record Preferences(Boolean largeCards, Boolean largeText, List<String> favorites) {}
-    record Sentence(long id, List<String> cards) {}
+    record Sentence(long id, List<String> cards, String text) {}
     record Profile(String username, boolean admin, Preferences preferences, Collection<Sentence> sentences) {}
     record Session(String csrf, Profile user) {}
-    record Selection(List<String> cards) {}
+    record Selection(List<String> cards, String text) {}
 
     @PostMapping("/register")
     @ResponseStatus(CREATED)
@@ -57,11 +57,12 @@ class AccountController {
             """, String.class, name);
         var sentences = new LinkedHashMap<Long, Sentence>();
         db.query("""
-            SELECT s.id, sc.card_id FROM saved_sentence s JOIN sentence_card sc ON s.id=sc.sentence_id
+            SELECT s.id, s.custom_text, sc.card_id FROM saved_sentence s JOIN sentence_card sc ON s.id=sc.sentence_id
             WHERE s.username=? ORDER BY s.id DESC, sc.position
             """, (RowCallbackHandler) row -> {
                 var id = row.getLong("id");
-                sentences.computeIfAbsent(id, key -> new Sentence(key, new ArrayList<>()))
+                var text = row.getString("custom_text");
+                sentences.computeIfAbsent(id, key -> new Sentence(key, new ArrayList<>(), text))
                     .cards().add(row.getString("card_id"));
             }, name);
         var profile = db.queryForObject("SELECT admin, large_cards, large_text FROM member WHERE username=?", (row, i) ->
@@ -103,14 +104,19 @@ class AccountController {
     @ResponseStatus(CREATED)
     Sentence save(Principal principal, @RequestBody Selection input) {
         validate(input.cards(), false);
-        db.update("INSERT INTO saved_sentence(username) VALUES (?)", principal.getName());
+        String text = input.text() == null ? null : input.text().strip();
+        if (text != null && (text.isEmpty() || text.length() > 240
+                || text.codePoints().anyMatch(c -> Character.isISOControl(c) && c != '\n'))) {
+            throw new ResponseStatusException(BAD_REQUEST);
+        }
+        db.update("INSERT INTO saved_sentence(username,custom_text) VALUES (?,?)", principal.getName(), text);
         // The transaction keeps LAST_INSERT_ID on the same MySQL connection.
         long id = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         for (int i = 0; i < input.cards().size(); i++) {
             db.update("INSERT INTO sentence_card(sentence_id,position,card_id) VALUES (?,?,?)",
                 id, i, input.cards().get(i));
         }
-        return new Sentence(id, input.cards());
+        return new Sentence(id, input.cards(), text);
     }
 
     @DeleteMapping("/me/sentences/{id}")

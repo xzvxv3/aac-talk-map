@@ -45,7 +45,7 @@ exit
 | POST /register | username, password로 일반 회원 가입. 중복 아이디는 409 |
 | POST /login, POST /logout | 로그인과 세션 종료 |
 | PUT /me/preferences | largeCards, largeText, favorites를 함께 저장 |
-| POST /me/sentences | cards에 순서대로 담은 카드 ID 배열 저장 |
+| POST /me/sentences | cards에 순서대로 담은 카드 ID 배열과 선택 사항인 text(수정 문구 1~240자) 저장 |
 | DELETE /me/sentences/{id} | 본인 문장만 삭제. 소유자가 다르거나 없는 문장은 404 |
 | GET /admin/cards | 관리자용 목록 조회. 숨김 포함, 공통 표현 제외 |
 | POST /admin/cards, PUT /admin/cards/{id} | label, image, categories, active로 생성 또는 수정 |

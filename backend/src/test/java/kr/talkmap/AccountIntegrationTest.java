@@ -105,6 +105,24 @@ class AccountIntegrationTest {
     }
 
     @Test
+    void preservesEditedTextAndRejectsBlankOrOversizedInput() throws Exception {
+        var owner = login(false);
+        var request = json.createObjectNode();
+        request.putArray("cards").add("water").add("please");
+        for (String invalid : new String[]{"   ", "가".repeat(241)}) {
+            request.put("text", invalid);
+            api.perform(withToken(owner, post(SENTENCES)).contentType("application/json").content(request.toString()))
+                .andExpect(status().isBadRequest());
+        }
+        request.put("text", "따뜻한 물 한 잔 주세요");
+        api.perform(withToken(owner, post(SENTENCES)).contentType("application/json").content(request.toString()))
+            .andExpect(status().isCreated());
+        api.perform(get(ROOT + "/session").session(owner))
+            .andExpect(jsonPath("$.user.sentences[0].text").value("따뜻한 물 한 잔 주세요"))
+            .andExpect(jsonPath("$.user.sentences[0].cards[1]").value("please"));
+    }
+
+    @Test
     void adminControlsVisibilityWithoutBreakingBoard() throws Exception {
         var admin = login(true);
         String card = """

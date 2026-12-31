@@ -181,7 +181,7 @@ export function Sentences({
 }: {
   sentences: Sentence[];
   data: BoardData;
-  restore: (cards: Card[]) => void;
+  restore: (cards: Card[], text: string) => void;
   remove: (id: number) => void;
   busy: boolean;
 }) {
@@ -198,17 +198,17 @@ export function Sentences({
         저장한 문장 <small>{sentences.length}</small>
       </h2>
       {!sentences.length && <p>그림을 담은 뒤 ‘문장 저장’을 눌러 보세요.</p>}
-      {sentences.map(({ id, cards }) => {
+      {sentences.map(({ id, cards, text }) => {
         const items = cards.map((c) => lookup.get(c));
         const available = items.every((c): c is Card => !!c);
         const label = available
-          ? items.map((c) => c.label).join(" · ")
+          ? text || items.map((c) => c.label).join(" · ")
           : "숨긴 그림이 있어 불러올 수 없어요";
         return (
           <div className="sentence" key={id}>
             <button
               disabled={!available}
-              onClick={() => available && restore(items)}
+              onClick={() => available && restore(items, text || "")}
             >
               <span className="strip">
                 {available &&

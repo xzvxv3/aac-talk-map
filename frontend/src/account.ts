@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Preferences } from "./preferences";
 import type { Card } from "./cards";
 
-export type Sentence = { id: number; cards: string[] };
+export type Sentence = { id: number; text?: string | null; cards: string[] };
 export type Session = {
   csrf: string;
   user: null | {
@@ -113,13 +113,14 @@ export function useAccount(session: Session | null) {
     queue.current = pending;
   }
 
-  async function saveSentence(cards: Card[]) {
+  async function saveSentence(cards: Card[], text: string) {
     if (busy || !cards.length) return;
     setBusy(true);
     setError("");
     try {
       const response = await api("me/sentences", "POST", csrf, {
         cards: cards.map((c) => c.id),
+        text: text || null,
       });
       const saved: Sentence = await response.json();
       setSentences([saved, ...sentences]);
